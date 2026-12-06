@@ -19,8 +19,8 @@ Those files change upstream; this one only records what is different **here**.
 ## What's different here
 
 - **Scope is a curated subset.** Upstream carries ~20 tools; this site carries
-  only the EAL Benchmark tool, Graph Paper, Time Counter, Class Schedule and the
-  Report Card Redactor.
+  only the EAL Benchmark tool, Graph Paper, Time Counter, Class Schedule, the
+  Report Card Redactor and Balancing Equations.
 - **No shared Class Lists.** The shared roster panel (localStorage
   `teachingtools:rosters`) is not on this homepage, and the EAL tool no
   longer reads it. The tool has its own class list instead (see below).
@@ -51,6 +51,13 @@ Those files change upstream; this one only records what is different **here**.
   `teachingtools:classSchedule:settings`; shared as a JSON file
   (`format: 'class-schedule'`) or a `#s=` link (the link leaves out the logo).
   Everything loaded goes through `sanitize()`.
+- `tools/balancing-equations/index.html` — **native to this repo.** Chemical equation
+  balancing practice. With no hash it is the teacher's view: pick or type a set
+  (saved under `teachingtools:balancingEquations:set`) and copy a `#set=` link, which
+  holds the equations as text (`{v, t, c, q}`), so it survives changes to the built-in
+  bank. A link opens the student view; progress on it is kept per link in localStorage.
+  `solve()` finds the smallest whole-number coefficients, and `prepare()` rejects any
+  equation without exactly one answer. The molecule pictures are drawn as inline SVG.
 - `tools/report-card-redactor/index.html` — **copied from
   [`EthanPullan/ReportCardRedactor`](https://github.com/EthanPullan/ReportCardRedactor)**
   (MIT, licence alongside). Strips student names and IDs out of exported HTML report

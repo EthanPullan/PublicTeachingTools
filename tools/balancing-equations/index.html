@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Balancing Equations</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23e0982e'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --app-bg:#e9edf0; --panel:#fff; --panel-2:#f4f6f8; --room-bg:#f7f8f6;
+    --ink:#16241f; --muted:#67756f; --line:#d8dee2; --grid-line:rgba(31,61,53,.07);
+    --board:#1f3d35; --board-2:#173029; --board-line:#2c5247;
+    --accent:#e0982e; --accent-soft:#fbe6c8; --accent-deep:#b9781f;
+    --danger:#c43d35; --danger-soft:#f7e0de; --together:#2f6f9f; --together-soft:#dde9f3;
+    --ok:#3f9e6b;
+    --shadow:0 1px 2px rgba(20,40,33,.06),0 6px 18px rgba(20,40,33,.06);
+    --shadow-sm:0 1px 2px rgba(20,40,33,.10); --radius:12px;
+    --sans:ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono:ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
+  }
+  *{box-sizing:border-box;} html,body{height:100%;}
+  body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--app-bg);
+    -webkit-font-smoothing:antialiased;font-size:14px;line-height:1.45;}
+  button{font-family:inherit;}
+  input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink);}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px;}
+  [hidden]{display:none !important;}
+
+  .toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:9px 16px;
+    background:var(--panel);border-bottom:1px solid var(--line);}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.14em;
+    text-transform:uppercase;font-size:13px;white-space:nowrap;}
+  .brand .mark{width:16px;height:16px;border-radius:4px;background:var(--accent);
+    box-shadow:inset 0 0 0 2px rgba(0,0,0,.06);flex:none;}
+  .brand small{font-weight:500;letter-spacing:.02em;text-transform:none;color:var(--muted);font-size:11px;}
+  .spacer{flex:1;}
+  .home{font-size:12.5px;color:var(--muted);text-decoration:none;}
+  .home:hover{color:var(--ink);}
+
+  .btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 13px;
+    border-radius:9px;cursor:pointer;font-size:13px;font-weight:600;display:inline-flex;
+    align-items:center;gap:7px;transition:background .12s,border-color .12s,transform .05s;text-decoration:none;}
+  .btn:hover{background:var(--panel-2);} .btn:active{transform:translateY(1px);}
+  .btn.primary{background:var(--board);border-color:var(--board);color:#fff;}
+  .btn.primary:hover{background:var(--board-2);}
+  .btn.small{padding:5px 9px;font-size:12px;border-radius:7px;}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;}
+
+  .section-title{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--muted);margin:0 0 9px;}
+  .hint{font-size:12px;color:var(--muted);line-height:1.5;margin:0;}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-wrap:wrap;}
+  .seg button{border:none;background:#fff;padding:6px 11px;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted);}
+  .seg button+button{border-left:1px solid var(--line);}
+  .seg button.active{background:var(--board);color:#fff;}
+  .check{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;user-select:none;}
+  .check input{width:16px;height:16px;accent-color:var(--board);}
+  input[type=text].in,input[type=number].in{border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:var(--panel-2);width:100%;}
+  input[type=number].in{width:64px;}
+
+  /* frame */
+  .main{display:flex;align-items:flex-start;gap:16px;padding:16px;max-width:1360px;margin:0 auto;}
+  .panel{width:360px;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:18px;}
+  .stage{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px;}
+  .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .field-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px;display:block;}
+
+  /* teacher list */
+  .qlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}
+  .qlist li{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 10px;border:1px solid var(--line);
+    border-radius:8px;background:#fff;font-size:13.5px;}
+  .qlist li.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);}
+  .qlist .n{font-family:var(--mono);font-size:11px;color:var(--muted);width:16px;flex:none;}
+  .qlist .eq{flex:1;min-width:0;cursor:pointer;background:none;border:none;text-align:left;padding:2px 0;font-size:13.5px;color:var(--ink);}
+  .qlist .lvl{font-size:10.5px;color:var(--muted);font-family:var(--mono);}
+  .xbtn{border:none;background:none;cursor:pointer;color:var(--muted);font-size:15px;line-height:1;padding:4px 6px;border-radius:6px;}
+  .xbtn:hover{color:var(--ink);background:var(--panel-2);}
+  .xbtn.del:hover{color:var(--danger);background:var(--danger-soft);}
+  .empty{border:1px dashed var(--line);border-radius:10px;padding:14px;color:var(--muted);font-size:12.5px;background:var(--panel-2);}
+  .msg{font-size:12px;margin-top:6px;min-height:1em;}
+  .msg.err{color:var(--danger);} .msg.ok{color:var(--ok);}
+  .linkbox{display:flex;gap:6px;}
+  .linkbox input{font-family:var(--mono);font-size:11.5px;}
+
+  /* student card */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;}
+  .settitle{font-size:18px;font-weight:700;margin:0;}
+  .steps{display:flex;gap:6px;flex-wrap:wrap;}
+  .step{min-width:34px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;
+    font-family:var(--mono);font-weight:600;font-size:12.5px;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 8px;}
+  .step.cur{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);color:var(--ink);}
+  .step.done{background:var(--board);border-color:var(--board);color:#fff;}
+  .step.done.cur{box-shadow:0 0 0 2px var(--accent);}
+
+  .equation{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 10px;padding:16px 4px 8px;font-size:26px;}
+  .term{display:inline-flex;align-items:center;gap:6px;}
+  .formula{font-weight:600;white-space:nowrap;}
+  .formula sub{font-size:.62em;}
+  .op{color:var(--muted);font-weight:400;}
+  .arrow{color:var(--board);font-weight:700;padding:0 4px;}
+  .coef{display:inline-flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:9px;background:var(--panel-2);overflow:hidden;}
+  .coef button{border:none;background:none;width:44px;height:22px;cursor:pointer;color:var(--board);font-size:14px;font-weight:700;line-height:1;}
+  .coef button:hover{background:var(--accent-soft);}
+  .coef input{width:44px;border:none;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#fff;
+    text-align:center;font-family:var(--mono);font-size:22px;font-weight:700;padding:2px 0;color:var(--accent-deep);-moz-appearance:textfield;}
+  .coef input::-webkit-outer-spin-button,.coef input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  .locked .coef{opacity:.75;}
+
+  /* molecules */
+  .sides{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;}
+  .side{background:var(--room-bg);border:1px solid var(--line);border-radius:10px;padding:10px;
+    background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);
+    background-size:18px 18px;display:flex;flex-direction:column;gap:8px;min-width:0;}
+  .side h3{margin:0;}
+  .boxes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;flex:1;align-content:flex-start;}
+  .box{background:#fff;border:1px solid var(--line);border-radius:9px;padding:6px 6px 4px;display:flex;flex-direction:column;align-items:center;min-width:90px;}
+  .box .cap{font-size:12px;color:var(--muted);margin-top:2px;}
+  .box .cap b{font-family:var(--mono);color:var(--accent-deep);}
+  .box svg{display:block;}
+  .more{font-family:var(--mono);font-size:11px;color:var(--muted);}
+  .mid{display:flex;align-items:center;color:var(--board);font-size:26px;font-weight:700;}
+
+  /* counts */
+  .counts{max-width:640px;display:grid;grid-template-columns:auto 1fr auto auto 1fr auto;gap:6px 10px;align-items:center;}
+  .counts .hd{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);}
+  .counts .el{display:flex;align-items:center;gap:7px;font-weight:600;}
+  .dot{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.25);flex:none;}
+  .barw{display:block;}
+  .bar{display:block;height:14px;border-radius:4px;background:var(--panel-2);position:relative;overflow:hidden;}
+  .bar i{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--together);transition:width .15s;}
+  .bar.l i{right:0;} .bar.r i{left:0;}
+  .num{font-family:var(--mono);font-weight:700;min-width:2ch;text-align:center;}
+  .mark-ok{color:var(--ok);font-weight:700;} .mark-no{color:var(--danger);font-weight:700;}
+  .counts .match .bar i{background:var(--ok);}
+
+  .feedback{border-radius:9px;padding:10px 13px;font-size:14px;border:1px solid var(--line);background:var(--panel-2);}
+  .feedback.ok{background:#e3f3ea;border-color:#b9dfc9;color:#1f5a3b;}
+  .feedback.err{background:var(--danger-soft);border-color:#ecc3bf;color:#7d2620;}
+  .feedback.warn{background:var(--accent-soft);border-color:#efcf9e;color:#6d4710;}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .summary{text-align:center;padding:26px 16px;}
+  .summary .big{font-size:40px;font-weight:700;font-family:var(--mono);color:var(--board);}
+  .summary table{margin:14px auto 0;border-collapse:collapse;font-size:13.5px;}
+  .summary td{padding:5px 10px;border-top:1px solid var(--line);text-align:left;}
+  .summary td.m{font-family:var(--mono);color:var(--muted);text-align:right;}
+  footer.foot{text-align:center;font-size:12px;color:var(--muted);padding:6px 16px 22px;}
+  footer.foot a{color:var(--muted);}
+
+  .toast-wrap{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1000;display:flex;flex-direction:column;gap:8px;align-items:center;}
+  .toast{background:var(--ink);color:#fff;padding:10px 15px;border-radius:10px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.25);
+    max-width:min(92vw,560px);border-left:3px solid var(--accent);animation:tin .2s ease both;}
+  .toast.err{border-left-color:var(--danger);} .toast.ok{border-left-color:var(--ok);}
+  @keyframes tin{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  @keyframes pop{from{opacity:0;transform:scale(.6);}to{opacity:1;transform:none;}}
+  .pop{animation:pop .2s cubic-bezier(.2,.7,.3,1) both;transform-origin:center;transform-box:fill-box;}
+
+  @media (max-width:900px){
+    .main{flex-direction:column;align-items:stretch;}
+    .panel{width:auto;}
+  }
+  @media (max-width:620px){
+    .equation{font-size:20px;}
+    .sides{grid-template-columns:1fr;}
+    .mid{justify-content:center;transform:rotate(90deg);}
+    .counts{gap:5px 6px;}
+  }
+  @media (prefers-reduced-motion:reduce){ .btn:active{transform:none;} .pop,.toast{animation:none;} .bar i{transition:none;} }
+</style>
+</head>
+<body>
+  <header class="toolbar">
+    <div class="brand"><span class="mark"></span>Balancing Equations <small id="brandSub">build a practice set</small></div>
+    <div class="spacer"></div>
+    <a class="home" id="homeLink" href="../../index.html">← All tools</a>
+  </header>
+
+  <div class="main">
+    <!-- Teacher: build a set (hidden when a student opens a shared link) -->
+    <aside class="panel" id="teacher" hidden>
+      <div>
+        <h2 class="section-title">1 · Pick the questions</h2>
+        <div class="row" style="margin-bottom:10px">
+          <label class="row" style="gap:6px;font-size:13px">How many <input type="number" class="in" id="count" min="1" max="12" value="5"></label>
+        </div>
+        <span class="field-label">Difficulty</span>
+        <div class="seg" id="level" role="group" aria-label="Difficulty">
+          <button data-v="1">Easy</button><button data-v="2">Medium</button><button data-v="3">Hard</button><button data-v="0">Mix</button>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn primary" id="generate">Generate set</button>
+          <span class="hint" id="bankNote"></span>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="section-title">2 · Check the set</h2>
+        <ul class="qlist" id="qlist"></ul>
+        <p class="hint" style="margin-top:8px">Click an equation to try it on the right. ↻ swaps it for another of the same difficulty.</p>
+        <span class="field-label" style="margin-top:12px">Add your own</span>
+        <div class="row" style="flex-wrap:nowrap">
+          <input type="text" class="in" id="custom" placeholder="e.g. Fe + O2 -> Fe2O3" autocomplete="off" spellcheck="false">
+          <button class="btn" id="addCustom">Add</button>
+        </div>
+        <div class="msg" id="customMsg" aria-live="polite"></div>
+      </div>
+
+      <div>
+        <h2 class="section-title">3 · Share with students</h2>
+        <span class="field-label">Title students see</span>
+        <input type="text" class="in" id="title" placeholder="Balancing practice" maxlength="80">
+        <label class="check" style="margin-top:12px"><input type="checkbox" id="showCounts" checked> Show the atom counts while students work</label>
+        <p class="hint" style="margin:4px 0 12px 24px">Turn off to make students count atoms themselves. The molecules are always shown.</p>
+        <div class="row">
+          <button class="btn primary" id="copyLink">Copy student link</button>
+          <a class="btn" id="openLink" target="_blank" rel="noopener">Open as a student ↗</a>
+        </div>
+        <div class="linkbox" style="margin-top:10px"><input type="text" class="in" id="linkOut" readonly aria-label="Student link"></div>
+        <p class="hint" style="margin-top:6px">The questions are inside the link itself, so nothing is stored online. Students' work stays on their device.</p>
+      </div>
+    </aside>
+
+    <!-- Practice: used by students, and as the teacher's preview -->
+    <section class="stage" id="stage">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;gap:12px">
+          <div>
+            <p class="section-title" id="modeLabel" style="margin-bottom:4px">Preview</p>
+            <h1 class="settitle" id="setTitle">Balancing practice</h1>
+          </div>
+          <div class="steps" id="steps" aria-label="Questions"></div>
+        </div>
+      </div>
+
+      <div id="practice">
+        <div class="card" style="display:flex;flex-direction:column;gap:14px">
+          <div class="row" style="justify-content:space-between">
+            <h2 class="section-title" id="qLabel" style="margin:0">Question 1</h2>
+            <span class="hint">Change the coefficients so each side has the same atoms.</span>
+          </div>
+          <div class="equation" id="equation"></div>
+          <div class="sides" id="sides"></div>
+          <div id="countsWrap">
+            <h2 class="section-title">Atoms on each side</h2>
+            <div class="counts" id="counts"></div>
+          </div>
+          <div class="feedback" id="feedback" aria-live="polite">Use + and − (or type a number) in front of each substance.</div>
+          <div class="actions">
+            <button class="btn primary" id="checkBtn">Check</button>
+            <button class="btn" id="resetBtn">Start this one again</button>
+            <div class="spacer"></div>
+            <button class="btn" id="prevBtn">← Back</button>
+            <button class="btn" id="nextBtn">Next →</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="summary" class="card summary" hidden></div>
+    </section>
+  </div>
+
+  <footer class="foot" id="foot">Runs in your browser. Nothing is uploaded.</footer>
+  <div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const LS = 'teachingtools:balancingEquations:set';
+  const MAX_COEF = 30;
+
+  /* ---------- chemistry ---------- */
+  const ELEMENTS = ('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr '
+    + 'Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir '
+    + 'Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu').split(' ');
+  const ELSET = new Set(ELEMENTS);
+
+  // Parse one formula such as "Al2(SO4)3" into { Al:2, S:3, O:12 }. Throws with a readable reason.
+  function parseFormula(f){
+    let i = 0;
+    function num(){ let s = ''; while(i < f.length && /[0-9]/.test(f[i])) s += f[i++]; return s ? parseInt(s, 10) : 1; }
+    function group(close){
+      const out = {};
+      while(i < f.length){
+        const ch = f[i];
+        if(ch === '(' || ch === '['){
+          i++; const inner = group(ch === '(' ? ')' : ']'); const k = num();
+          for(const e in inner) out[e] = (out[e] || 0) + inner[e] * k;
+        } else if(ch === ')' || ch === ']'){
+          if(ch !== close) throw new Error('brackets don\'t match in ' + f);
+          i++; return out;
+        } else if(/[A-Z]/.test(ch)){
+          let sym = ch; i++;
+          if(i < f.length && /[a-z]/.test(f[i])) sym += f[i++];
+          if(!ELSET.has(sym)) throw new Error('"' + sym + '" is not an element symbol (in ' + f + ')');
+          const k = num(); out[sym] = (out[sym] || 0) + k;
+        } else throw new Error('can\'t read "' + ch + '" in ' + f);
+      }
+      if(close) throw new Error('a bracket is not closed in ' + f);
+      return out;
+    }
+    if(!/^[A-Z(\[]/.test(f)) throw new Error('"' + f + '" should start with an element symbol');
+    return group(null);
+  }
+
+  // "CH4 + O2 -> CO2 + H2O" (also =, =>, →) into { left:[…], right:[…] }.
+  function parseEquation(text){
+    let t = String(text).replace(/\((s|l|g|aq)\)/gi, '').replace(/→|⟶|=>|-->|->|=/g, '>').trim();
+    const halves = t.split('>');
+    if(halves.length !== 2) throw new Error('Write it as reactants -> products, with one arrow.');
+    const side = s => s.split('+').map(x => x.trim().replace(/^\d+\s*/, '')).filter(Boolean);
+    const left = side(halves[0]), right = side(halves[1]);
+    if(!left.length || !right.length) throw new Error('Each side needs at least one substance.');
+    if(left.length + right.length > 6) throw new Error('Keep it to six substances or fewer.');
+    left.concat(right).forEach(f => { if(f.length > 24) throw new Error('"' + f.slice(0, 24) + '…" is too long'); });
+    return { left, right, atoms: left.concat(right).map(parseFormula) };
+  }
+  const eqText = q => q.left.join(' + ') + ' -> ' + q.right.join(' + ');
+
+  function gcd(a, b){ a = Math.abs(a); b = Math.abs(b); while(b){ [a, b] = [b, a % b]; } return a; }
+  const lcm = (a, b) => a / gcd(a, b) * b;
+
+  // Smallest whole-number coefficients, or null when there is no single positive answer.
+  function solve(q){
+    const n = q.left.length + q.right.length;
+    const els = elementsOf(q);
+    const M = els.map(e => q.atoms.map((a, j) => (a[e] || 0) * (j < q.left.length ? 1 : -1)));
+    const pivCols = []; let r = 0;
+    for(let c = 0; c < n && r < M.length; c++){
+      let p = r; while(p < M.length && M[p][c] === 0) p++;
+      if(p === M.length) continue;
+      [M[r], M[p]] = [M[p], M[r]];
+      for(let k = 0; k < M.length; k++){
+        if(k === r || M[k][c] === 0) continue;
+        const a = M[r][c], b = M[k][c];
+        M[k] = M[k].map((v, j) => v * a - M[r][j] * b);
+        const g = M[k].reduce((x, y) => gcd(x, y), 0) || 1;
+        M[k] = M[k].map(v => v / g);
+      }
+      pivCols.push(c); r++;
+    }
+    if(pivCols.length !== n - 1) return null;
+    const free = [...Array(n).keys()].find(c => !pivCols.includes(c));
+    let mult = 1; pivCols.forEach((c, i) => { mult = lcm(mult, Math.abs(M[i][c])); });
+    const x = Array(n).fill(0); x[free] = mult;
+    pivCols.forEach((c, i) => { x[c] = -M[i][free] * mult / M[i][c]; });
+    const g = x.reduce((a, b) => gcd(a, b), 0);
+    let s = x.map(v => v / g);
+    if(s.every(v => v < 0)) s = s.map(v => -v);
+    if(!s.every(v => v > 0 && Number.isInteger(v))) return null;
+    return s;
+  }
+  function elementsOf(q){
+    const seen = [];
+    q.atoms.forEach(a => Object.keys(a).forEach(e => { if(!seen.includes(e)) seen.push(e); }));
+    return seen;
+  }
+  function tally(q, coefs){
+    const els = elementsOf(q);
+    return els.map(e => {
+      let L = 0, R = 0;
+      q.atoms.forEach((a, j) => { const v = (a[e] || 0) * (coefs[j] || 0); if(j < q.left.length) L += v; else R += v; });
+      return { e, L, R };
+    });
+  }
+
+  // Check a custom equation is fit for practice. Returns { q, answer } or throws.
+  function prepare(text){
+    const q = parseEquation(text);
+    const answer = solve(q);
+    if(!answer) throw new Error('That equation can\'t be balanced with one set of whole numbers. Check the formulas.');
+    if(answer.every(v => v === 1)) throw new Error('That one is already balanced as written, so there is nothing to practise.');
+    if(Math.max(...answer) > MAX_COEF) throw new Error('It needs coefficients bigger than ' + MAX_COEF + '.');
+    return { q, answer };
+  }
+
+  /* ---------- question bank (level 1 easy, 2 medium, 3 hard) ---------- */
+  const BANK = [
+    [1,'H2 + O2 -> H2O'], [1,'N2 + H2 -> NH3'], [1,'Na + Cl2 -> NaCl'], [1,'Mg + O2 -> MgO'],
+    [1,'H2O2 -> H2O + O2'], [1,'Zn + HCl -> ZnCl2 + H2'], [1,'Mg + HCl -> MgCl2 + H2'], [1,'K + Br2 -> KBr'],
+    [1,'H2O -> H2 + O2'], [1,'SO2 + O2 -> SO3'], [1,'Na + H2O -> NaOH + H2'], [1,'Ca + H2O -> Ca(OH)2 + H2'],
+    [1,'CH4 + O2 -> CO2 + H2O'], [1,'Li + O2 -> Li2O'], [1,'HgO -> Hg + O2'], [1,'BaCl2 + Na2SO4 -> BaSO4 + NaCl'],
+    [2,'Al + O2 -> Al2O3'], [2,'Fe + O2 -> Fe2O3'], [2,'Fe + Cl2 -> FeCl3'], [2,'KClO3 -> KCl + O2'],
+    [2,'Al + HCl -> AlCl3 + H2'], [2,'NaOH + H2SO4 -> Na2SO4 + H2O'], [2,'AgNO3 + Cu -> Cu(NO3)2 + Ag'],
+    [2,'CaCO3 + HCl -> CaCl2 + H2O + CO2'], [2,'Pb(NO3)2 + KI -> PbI2 + KNO3'], [2,'Li + N2 -> Li3N'],
+    [2,'P4 + O2 -> P2O5'], [2,'C3H8 + O2 -> CO2 + H2O'], [2,'N2 + O2 -> NO2'], [2,'Al + CuSO4 -> Al2(SO4)3 + Cu'],
+    [2,'Fe2O3 + CO -> Fe + CO2'], [2,'Na + O2 -> Na2O'],
+    [3,'C2H6 + O2 -> CO2 + H2O'], [3,'C4H10 + O2 -> CO2 + H2O'], [3,'C6H12O6 + O2 -> CO2 + H2O'],
+    [3,'C8H18 + O2 -> CO2 + H2O'], [3,'NH3 + O2 -> NO + H2O'], [3,'Fe + H2O -> Fe3O4 + H2'],
+    [3,'Al + H2SO4 -> Al2(SO4)3 + H2'], [3,'Al(OH)3 + H2SO4 -> Al2(SO4)3 + H2O'],
+    [3,'Ca3(PO4)2 + H2SO4 -> CaSO4 + H3PO4'], [3,'FeS2 + O2 -> Fe2O3 + SO2'], [3,'C2H5OH + O2 -> CO2 + H2O'],
+    [3,'Cu + HNO3 -> Cu(NO3)2 + NO + H2O'], [3,'KMnO4 + HCl -> KCl + MnCl2 + Cl2 + H2O'], [3,'Fe2O3 + C -> Fe + CO2']
+  ];
+  const levelOf = text => { const b = BANK.find(x => x[1] === text); return b ? b[0] : 0; };
+
+  /* ---------- atoms: colours and molecule drawing ---------- */
+  const COLORS = { H:'#f3f3f1', C:'#3c4040', O:'#d9483b', N:'#3f6fcf', Cl:'#4fae55', F:'#9fd16b', Br:'#9a3b2c', I:'#7a3f99',
+    S:'#e6c53a', P:'#ef8d31', Na:'#8d63c9', K:'#b17ee0', Li:'#c58fcf', Ca:'#7f8f9b', Mg:'#5c9e72', Fe:'#b36a34',
+    Cu:'#c8794a', Zn:'#8a97a8', Al:'#b9b4c7', Ag:'#c5ccd3', Pb:'#57607a', Ba:'#2f9b8f', Hg:'#a9b4bf', Mn:'#9c6cb0' };
+  function colorOf(e){
+    if(COLORS[e]) return COLORS[e];
+    let h = 0; for(const c of e) h = (h * 31 + c.charCodeAt(0)) % 360;
+    return 'hsl(' + h + ',45%,58%)';
+  }
+  function textOn(hex){
+    if(hex[0] !== '#') return '#16241f';
+    const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? '#16241f' : '#fff';
+  }
+  // Hexagonally packed spots, centre first, so a molecule reads as one compact cluster.
+  const SPOTS = (() => {
+    const out = [[0, 0]];
+    for(let ring = 1; out.length < 64; ring++){
+      const pts = [];
+      for(let k = 0; k < 6; k++){
+        const a0 = Math.PI / 3 * k, a1 = Math.PI / 3 * (k + 1);
+        const x0 = Math.cos(a0) * ring, y0 = Math.sin(a0) * ring, x1 = Math.cos(a1) * ring, y1 = Math.sin(a1) * ring;
+        for(let s = 0; s < ring; s++) pts.push([x0 + (x1 - x0) * s / ring, y0 + (y1 - y0) * s / ring]);
+      }
+      out.push(...pts);
+    }
+    return out;
+  })();
+  // Atoms in a molecule, ordered so the rarest non-hydrogen atom sits in the middle and hydrogens go round the outside.
+  function atomList(atoms){
+    const els = Object.keys(atoms).sort((a, b) => (a === 'H') - (b === 'H') || atoms[a] - atoms[b]);
+    const list = []; els.forEach(e => { for(let i = 0; i < atoms[e]; i++) list.push(e); });
+    return list;
+  }
+  function moleculeSVG(atoms, r){
+    const list = atomList(atoms), d = r * 2 * 0.98;
+    const pts = list.map((e, i) => [SPOTS[i][0] * d, SPOTS[i][1] * d]);
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const minX = Math.min(...xs) - r - 1, minY = Math.min(...ys) - r - 1;
+    const w = Math.max(...xs) - minX + r + 1, h = Math.max(...ys) - minY + r + 1;
+    let s = '';
+    list.forEach((e, i) => {
+      const c = colorOf(e), cx = (pts[i][0] - minX).toFixed(1), cy = (pts[i][1] - minY).toFixed(1);
+      s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + c + '" stroke="rgba(0,0,0,.35)" stroke-width="1"/>';
+      if(r >= 8) s += '<text x="' + cx + '" y="' + cy + '" dy=".35em" text-anchor="middle" font-size="' + (e.length > 1 ? r * .9 : r * 1.05).toFixed(1)
+        + '" font-weight="700" fill="' + textOn(c) + '" font-family="ui-sans-serif,system-ui,sans-serif">' + e + '</text>';
+    });
+    return { w, h, body: s };
+  }
+  const SHOW_MAX = 12;
+  function boxSVG(atoms, coef, fresh){
+    const n = Object.values(atoms).reduce((a, b) => a + b, 0);
+    const r = n > 14 ? 8 : n > 6 ? 10 : 13;
+    const m = moleculeSVG(atoms, r), gap = 6;
+    const shown = Math.min(coef, SHOW_MAX);
+    const cols = Math.max(1, Math.min(shown, Math.max(1, Math.floor(190 / (m.w + gap))), 4));
+    const rows = Math.max(1, Math.ceil(shown / cols));
+    const W = Math.max(cols * (m.w + gap) - gap, 70), H = rows * (m.h + gap) - gap;
+    let s = '<svg width="' + W.toFixed(0) + '" height="' + Math.max(H, m.h).toFixed(0) + '" viewBox="0 0 ' + W.toFixed(1) + ' ' + Math.max(H, m.h).toFixed(1) + '" aria-hidden="true">';
+    const offX = (W - (Math.min(shown, cols) * (m.w + gap) - gap)) / 2;
+    for(let i = 0; i < shown; i++){
+      const x = offX + (i % cols) * (m.w + gap), y = Math.floor(i / cols) * (m.h + gap);
+      s += '<g transform="translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ')"><g' + (i >= fresh ? ' class="pop"' : '') + '>' + m.body + '</g></g>';
+    }
+    return s + '</svg>';
+  }
+  const fmt = f => f.replace(/(\d+)/g, '<sub>$1</sub>');
+
+  /* ---------- share links ---------- */
+  function encode(obj){
+    return btoa(unescape(encodeURIComponent(JSON.stringify(obj)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function decode(s){
+    return JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/')))));
+  }
+  function linkFor(set){
+    return location.href.split('#')[0] + '#set=' + encode({ v:1, t:set.title || '', c:set.counts ? 1 : 0, q:set.items });
+  }
+
+  /* ---------- state ---------- */
+  const T = { count:5, level:1, title:'', counts:true, items:[] };   // teacher's set (saved)
+  let P = null;          // practice session: { title, counts, qs:[{q, answer, coefs, done, checks}], cur }
+  let student = false;
+  let lastCheck = null;  // { cls, html } for the current question
+
+  function toast(msg, kind){
+    const t = document.createElement('div');
+    t.className = 'toast' + (kind ? ' ' + kind : '');
+    t.textContent = msg; $('toastWrap').appendChild(t);
+    setTimeout(() => t.remove(), kind === 'err' ? 5200 : 2800);
+  }
+  function shuffle(a){ for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  function startPractice(set, keepCur){
+    const qs = [];
+    set.items.forEach(text => { try{ const p = prepare(text); qs.push({ q:p.q, answer:p.answer, coefs:p.answer.map(() => 1), done:false, checks:0 }); }catch(e){} });
+    const old = P;
+    P = { title:set.title || 'Balancing practice', counts:!!set.counts, qs, cur:0 };
+    if(keepCur && old) P.cur = Math.min(keepCur === true ? old.cur : keepCur, Math.max(0, qs.length - 1));
+    lastCheck = null;
+    render();
+  }
+
+  /* ---------- practice view ---------- */
+  function render(){
+    $('setTitle').textContent = P.title;
+    const steps = $('steps'); steps.innerHTML = '';
+    P.qs.forEach((x, i) => {
+      const b = document.createElement('button');
+      b.className = 'step' + (x.done ? ' done' : '') + (i === P.cur ? ' cur' : '');
+      b.textContent = (i + 1) + (x.done ? ' ✓' : '');
+      b.setAttribute('aria-label', 'Question ' + (i + 1) + (x.done ? ', balanced' : ''));
+      if(i === P.cur) b.setAttribute('aria-current', 'step');
+      b.onclick = () => go(i);
+      steps.appendChild(b);
+    });
+    const empty = !P.qs.length;
+    $('practice').hidden = empty || P.cur === -1;
+    $('summary').hidden = P.cur !== -1 && !empty;
+    if(empty){ $('summary').innerHTML = '<p class="hint">No questions yet. Generate a set on the left.</p>'; return; }
+    if(P.cur === -1){ renderSummary(); return; }
+    renderQuestion();
+  }
+
+  function renderQuestion(){
+    const x = P.qs[P.cur], q = x.q, nL = q.left.length;
+    $('qLabel').textContent = 'Question ' + (P.cur + 1) + ' of ' + P.qs.length;
+    const eq = $('equation'); eq.innerHTML = '';
+    eq.classList.toggle('locked', x.done);
+    q.left.concat(q.right).forEach((f, j) => {
+      if(j === nL) eq.insertAdjacentHTML('beforeend', '<span class="arrow" aria-label="yields">→</span>');
+      else if(j > 0) eq.insertAdjacentHTML('beforeend', '<span class="op">+</span>');
+      const t = document.createElement('span'); t.className = 'term';
+      t.innerHTML = '<span class="coef"><button type="button" data-d="1" aria-label="More ' + f + '">+</button>'
+        + '<input type="number" min="1" max="' + MAX_COEF + '" inputmode="numeric" aria-label="Coefficient of ' + f + '" value="' + x.coefs[j] + '">'
+        + '<button type="button" data-d="-1" aria-label="Fewer ' + f + '">−</button></span><span class="formula">' + fmt(f) + '</span>';
+      const inp = t.querySelector('input');
+      t.querySelectorAll('button').forEach(b => b.onclick = () => setCoef(j, (x.coefs[j] || 0) + +b.dataset.d, true));
+      inp.oninput = () => { const v = parseInt(inp.value, 10); setCoef(j, isNaN(v) ? 0 : v, false); };
+      inp.onblur = () => { if(!x.coefs[j]) setCoef(j, 1, true); };
+      inp.onkeydown = ev => { if(ev.key === 'Enter') check(); };
+      eq.appendChild(t);
+    });
+    renderLive();
+    const fb = $('feedback');
+    if(x.done){ fb.className = 'feedback ok'; fb.innerHTML = '<b>Balanced ✓</b> ' + answerText(x); }
+    else if(lastCheck){ fb.className = 'feedback ' + lastCheck.cls; fb.innerHTML = lastCheck.html; }
+    else { fb.className = 'feedback'; fb.textContent = 'Use + and − (or type a number) in front of each substance, then press Check.'; }
+    $('checkBtn').disabled = x.done;
+    $('resetBtn').disabled = x.done;
+    $('prevBtn').disabled = P.cur === 0;
+    $('nextBtn').textContent = P.cur === P.qs.length - 1 ? 'Finish →' : 'Next →';
+  }
+  const answerText = x => x.q.left.concat(x.q.right).map((f, j) => (x.coefs[j] > 1 ? x.coefs[j] : '') + fmt(f))
+    .reduce((s, t, j) => s + (j === 0 ? '' : j === x.q.left.length ? ' → ' : ' + ') + t, '');
+
+  function setCoef(j, v, rewrite){
+    const x = P.qs[P.cur]; if(x.done) return;
+    v = Math.max(rewrite ? 1 : 0, Math.min(MAX_COEF, v | 0));
+    x.coefs[j] = v;
+    if(rewrite){ const inp = $('equation').querySelectorAll('input')[j]; if(inp) inp.value = v; }
+    if(lastCheck){ lastCheck = null; const fb = $('feedback'); fb.className = 'feedback'; fb.textContent = 'Press Check when you think it is balanced.'; }
+    renderLive();
+  }
+
+  function renderLive(){
+    const x = P.qs[P.cur], q = x.q, nL = q.left.length;
+    const sides = $('sides'); sides.innerHTML = '';
+    const mk = (title, from, to) => {
+      const d = document.createElement('div'); d.className = 'side';
+      let h = '<h3 class="section-title">' + title + '</h3><div class="boxes">';
+      for(let j = from; j < to; j++){
+        const c = x.coefs[j] || 0;
+        h += '<div class="box">' + (c ? boxSVG(q.atoms[j], c, x.shown ? x.shown[j] : c) : '<div style="height:24px"></div>')
+          + (c > SHOW_MAX ? '<span class="more">+' + (c - SHOW_MAX) + ' more</span>' : '')
+          + '<span class="cap"><b>' + c + '</b> × ' + fmt(q.left.concat(q.right)[j]) + '</span></div>';
+      }
+      d.innerHTML = h + '</div>'; return d;
+    };
+    sides.appendChild(mk('Reactants', 0, nL));
+    sides.insertAdjacentHTML('beforeend', '<div class="mid" aria-hidden="true">→</div>');
+    sides.appendChild(mk('Products', nL, q.atoms.length));
+
+    x.shown = x.coefs.slice();
+    $('countsWrap').hidden = !P.counts;
+    if(P.counts){
+      const t = tally(q, x.coefs), max = Math.max(1, ...t.map(r => Math.max(r.L, r.R)));
+      let h = '<span class="hd">Element</span><span class="hd" style="text-align:right">Reactants</span><span></span><span></span><span class="hd">Products</span><span></span>';
+      t.forEach(r => {
+        const ok = r.L === r.R;
+        h += '<span class="el"><span class="dot" style="background:' + colorOf(r.e) + '"></span>' + r.e + '</span>'
+          + '<span class="barw' + (ok ? ' match' : '') + '"><span class="bar l"><i style="width:' + (r.L / max * 100) + '%"></i></span></span>'
+          + '<span class="num">' + r.L + '</span><span class="num">' + r.R + '</span>'
+          + '<span class="barw' + (ok ? ' match' : '') + '"><span class="bar r"><i style="width:' + (r.R / max * 100) + '%"></i></span></span>'
+          + '<span class="' + (ok ? 'mark-ok' : 'mark-no') + '" aria-label="' + (ok ? 'equal' : 'not equal') + '">' + (ok ? '=' : '≠') + '</span>';
+      });
+      $('counts').innerHTML = h;
+    }
+  }
+
+  function check(){
+    const x = P.qs[P.cur]; if(x.done) return;
+    x.checks++;
+    let cls, html;
+    if(x.coefs.some(c => !c)){ cls = 'warn'; html = 'Every substance needs a coefficient of at least 1.'; }
+    else {
+      const off = tally(x.q, x.coefs).filter(r => r.L !== r.R).map(r => r.e);
+      if(off.length){
+        cls = 'err';
+        html = P.counts
+          ? '<b>Not balanced yet.</b> ' + list(off) + (off.length > 1 ? ' don\'t' : ' doesn\'t') + ' match. Change a coefficient, not the formulas.'
+          : '<b>Not balanced yet.</b> Count the atoms of each element on both sides.';
+      } else {
+        const g = x.coefs.reduce((a, b) => gcd(a, b), 0);
+        if(g > 1){ cls = 'warn'; html = '<b>Balanced, but not in lowest terms.</b> Every coefficient can be divided by ' + g + '.'; }
+        else { x.done = true; cls = 'ok'; }
+      }
+    }
+    lastCheck = x.done ? null : { cls, html };
+    if(x.done){
+      saveProgress();
+      const left = P.qs.filter(y => !y.done).length;
+      toast(left ? 'Balanced! ' + left + ' to go.' : 'Balanced! That\'s the whole set.', 'ok');
+    }
+    render();
+    if(x.done) $('nextBtn').focus();
+  }
+  const list = a => a.length === 1 ? a[0] : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+
+  function go(i){ P.cur = i; lastCheck = null; render(); }
+  function next(){
+    if(P.cur < P.qs.length - 1) return go(P.cur + 1);
+    go(-1);
+  }
+
+  function renderSummary(){
+    const done = P.qs.filter(x => x.done).length;
+    let h = '<p class="section-title">Your results</p><div class="big">' + done + ' / ' + P.qs.length + '</div>'
+      + '<p class="hint">' + (done === P.qs.length ? 'Every equation is balanced. Nice work.' : 'Click a number above to go back to one you haven\'t balanced.') + '</p><table>';
+    P.qs.forEach((x, i) => {
+      h += '<tr><td class="m">' + (i + 1) + '</td><td>' + (x.done ? answerText(x) : x.q.left.concat(x.q.right).map(fmt).join(' + ').replace(/ \+ /, ' + ')) + '</td>'
+        + '<td class="m">' + (x.done ? '✓ ' + x.checks + (x.checks === 1 ? ' check' : ' checks') : 'not yet') + '</td></tr>';
+    });
+    $('summary').innerHTML = h + '</table><p style="margin-top:16px"><button class="btn" id="againBtn">Practise the set again</button></p>';
+    $('againBtn').onclick = () => { P.qs.forEach(x => { x.done = false; x.checks = 0; x.coefs = x.answer.map(() => 1); }); saveProgress(); go(0); };
+  }
+
+  // A student's progress on one link is kept on their device, so a reload doesn't lose it.
+  const progressKey = () => 'teachingtools:balancingEquations:progress:' + location.hash.slice(0, 400);
+  function saveProgress(){
+    if(!student) return;
+    try{ localStorage.setItem(progressKey(), JSON.stringify(P.qs.map(x => x.done ? [x.checks] : 0))); }catch(e){}
+  }
+  function loadProgress(){
+    try{
+      const a = JSON.parse(localStorage.getItem(progressKey()) || 'null');
+      if(Array.isArray(a)) a.forEach((v, i) => { const x = P.qs[i]; if(x && Array.isArray(v)){ x.done = true; x.checks = +v[0] || 1; x.coefs = x.answer.slice(); } });
+      const first = P.qs.findIndex(x => !x.done);
+      P.cur = first === -1 ? -1 : first;
+    }catch(e){}
+  }
+
+  $('checkBtn').onclick = check;
+  $('resetBtn').onclick = () => { const x = P.qs[P.cur]; x.coefs = x.answer.map(() => 1); lastCheck = null; render(); };
+  $('prevBtn').onclick = () => go(Math.max(0, P.cur - 1));
+  $('nextBtn').onclick = next;
+
+  /* ---------- teacher panel ---------- */
+  function saveSet(){ try{ localStorage.setItem(LS, JSON.stringify(T)); }catch(e){} }
+  function loadSet(){
+    try{
+      const o = JSON.parse(localStorage.getItem(LS) || 'null');
+      if(o && typeof o === 'object'){
+        if(Number.isInteger(o.count)) T.count = Math.max(1, Math.min(12, o.count));
+        if([0, 1, 2, 3].includes(o.level)) T.level = o.level;
+        if(typeof o.title === 'string') T.title = o.title.slice(0, 80);
+        if(typeof o.counts === 'boolean') T.counts = o.counts;
+        if(Array.isArray(o.items)) T.items = o.items.filter(s => typeof s === 'string').slice(0, 12);
+      }
+    }catch(e){}
+  }
+  function pool(level){ return BANK.filter(b => !level || b[0] === level).map(b => b[1]); }
+  function generate(){
+    const n = T.count;
+    let picks;
+    if(T.level){ picks = shuffle(pool(T.level)).slice(0, n); }
+    else {
+      // Mix: an even spread of easy, medium and hard, easiest first.
+      const by = [1, 2, 3].map(l => shuffle(pool(l)));
+      picks = []; for(let i = 0; picks.length < n && i < 40; i++){ const l = Math.min(2, Math.floor(i * 3 / n)); const b = by[l].shift(); if(b) picks.push(b); }
+    }
+    T.items = picks;
+    afterSetChange(0);
+  }
+  function reroll(i){
+    const lvl = levelOf(T.items[i]) || T.level || 2;
+    const opts = pool(lvl).filter(s => !T.items.includes(s));
+    if(!opts.length){ toast('No other equations at that level.', 'err'); return; }
+    T.items[i] = opts[Math.floor(Math.random() * opts.length)];
+    afterSetChange(i);
+  }
+  function afterSetChange(cur){ saveSet(); renderTeacher(); startPractice(T, cur === undefined ? true : cur); }
+
+  function renderTeacher(){
+    $('count').value = T.count;
+    $('level').querySelectorAll('button').forEach(b => b.classList.toggle('active', +b.dataset.v === T.level));
+    $('title').value = T.title;
+    $('showCounts').checked = T.counts;
+    const ul = $('qlist'); ul.innerHTML = '';
+    if(!T.items.length) ul.innerHTML = '<li class="empty" style="border-style:dashed">Press <b>Generate set</b>, or add your own below.</li>';
+    T.items.forEach((s, i) => {
+      const li = document.createElement('li');
+      if(P && P.cur === i) li.className = 'on';
+      const lvl = levelOf(s);
+      let q; try{ q = parseEquation(s); }catch(e){ q = null; }
+      li.innerHTML = '<span class="n">' + (i + 1) + '</span><button class="eq" title="Try this one">'
+        + (q ? q.left.map(fmt).join(' + ') + ' → ' + q.right.map(fmt).join(' + ') : s) + '</button>'
+        + '<span class="lvl">' + (['own', 'easy', 'med', 'hard'][lvl]) + '</span>'
+        + (lvl ? '<button class="xbtn" data-a="re" title="Swap for another" aria-label="Swap question ' + (i + 1) + '">↻</button>' : '')
+        + '<button class="xbtn del" data-a="del" title="Remove" aria-label="Remove question ' + (i + 1) + '">×</button>';
+      li.querySelector('.eq').onclick = () => { go(i); renderTeacher(); };
+      li.querySelectorAll('.xbtn').forEach(b => b.onclick = () => {
+        if(b.dataset.a === 're') reroll(i);
+        else { T.items.splice(i, 1); afterSetChange(Math.max(0, Math.min(i, T.items.length - 1))); }
+      });
+      ul.appendChild(li);
+    });
+    const url = linkFor(T);
+    $('linkOut').value = T.items.length ? url : '';
+    $('openLink').href = url;
+    $('copyLink').disabled = !T.items.length;
+    $('openLink').toggleAttribute('hidden', !T.items.length);
+    $('bankNote').textContent = (T.level ? pool(T.level).length : BANK.length) + ' equations to draw from';
+  }
+
+  function addCustom(){
+    const inp = $('custom'), msg = $('customMsg');
+    if(!inp.value.trim()) return;
+    if(T.items.length >= 12){ msg.className = 'msg err'; msg.textContent = 'A set can hold up to 12 equations.'; return; }
+    try{
+      const p = prepare(inp.value);
+      const text = eqText(p.q);
+      if(T.items.includes(text)) throw new Error('That one is already in the set.');
+      T.items.push(text);
+      msg.className = 'msg ok'; msg.textContent = 'Added. It balances as ' + p.answer.join(', ') + '.';
+      inp.value = '';
+      afterSetChange(T.items.length - 1);
+    }catch(e){ msg.className = 'msg err'; msg.textContent = e.message; }
+  }
+
+  function initTeacher(){
+    loadSet();
+    $('teacher').hidden = false;
+    $('count').onchange = () => { T.count = Math.max(1, Math.min(12, parseInt($('count').value, 10) || 5)); $('count').value = T.count; saveSet(); };
+    $('level').querySelectorAll('button').forEach(b => b.onclick = () => { T.level = +b.dataset.v; saveSet(); renderTeacher(); });
+    $('generate').onclick = generate;
+    $('addCustom').onclick = addCustom;
+    $('custom').onkeydown = e => { if(e.key === 'Enter') addCustom(); };
+    $('title').oninput = () => { T.title = $('title').value.slice(0, 80); saveSet(); P.title = T.title || 'Balancing practice'; $('setTitle').textContent = P.title; renderTeacher(); };
+    $('showCounts').onchange = () => { T.counts = $('showCounts').checked; saveSet(); P.counts = T.counts; render(); renderTeacher(); };
+    $('copyLink').onclick = async () => {
+      const url = linkFor(T);
+      try{ await navigator.clipboard.writeText(url); toast('Link copied. Paste it wherever your students will see it.', 'ok'); }
+      catch(e){ $('linkOut').select(); toast('Copy the selected link with Ctrl+C (or ⌘C).'); }
+    };
+    if(!T.items.length) generate();
+    else startPractice(T, 0);
+    renderTeacher();
+    // keep the highlighted row in step with the question being previewed
+    $('steps').addEventListener('click', () => renderTeacher());
+    ['prevBtn', 'nextBtn'].forEach(id => $(id).addEventListener('click', () => renderTeacher()));
+  }
+
+  function initStudent(set){
+    student = true;
+    document.title = (set.title || 'Balancing practice') + ' · Balancing Equations';
+    $('brandSub').textContent = 'practice';
+    $('modeLabel').textContent = 'Practice set';
+    $('homeLink').hidden = true;
+    $('foot').innerHTML = 'Runs in your browser. Nothing is uploaded. · <a href="' + location.pathname + '">Teachers: make your own set</a>';
+    startPractice(set);
+    if(!P.qs.length){ $('summary').innerHTML = '<p>This link doesn\'t hold any equations this tool can read. Ask your teacher for a new link.</p>'; return; }
+    loadProgress();
+    render();
+  }
+
+  /* ---------- start ---------- */
+  const m = location.hash.match(/^#set=([A-Za-z0-9_-]+)/);
+  if(m){
+    let set = null;
+    try{
+      const o = decode(m[1]);
+      if(o && Array.isArray(o.q)) set = { title:String(o.t || '').slice(0, 80), counts:!!o.c, items:o.q.filter(s => typeof s === 'string').slice(0, 12) };
+    }catch(e){}
+    if(set) initStudent(set);
+    else { toast('That practice link could not be read.', 'err'); initTeacher(); }
+  } else initTeacher();
+  window.addEventListener('hashchange', () => location.reload());
+
+  // For the tests.
+  window.Balancer = { parseFormula, parseEquation, solve, prepare, BANK };
+})();
+</script>
+</body>
+</html>
