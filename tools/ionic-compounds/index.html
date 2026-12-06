@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ionic Compounds</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23e0982e'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --app-bg:#e9edf0; --panel:#fff; --panel-2:#f4f6f8; --room-bg:#f7f8f6;
+    --ink:#16241f; --muted:#67756f; --line:#d8dee2; --grid-line:rgba(31,61,53,.07);
+    --board:#1f3d35; --board-2:#173029; --board-line:#2c5247;
+    --accent:#e0982e; --accent-soft:#fbe6c8; --accent-deep:#b9781f;
+    --danger:#c43d35; --danger-soft:#f7e0de; --together:#2f6f9f; --together-soft:#dde9f3;
+    --ok:#3f9e6b;
+    --shadow:0 1px 2px rgba(20,40,33,.06),0 6px 18px rgba(20,40,33,.06);
+    --shadow-sm:0 1px 2px rgba(20,40,33,.10); --radius:12px;
+    --sans:ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono:ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
+  }
+  *{box-sizing:border-box;} html,body{height:100%;}
+  body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--app-bg);
+    -webkit-font-smoothing:antialiased;font-size:14px;line-height:1.45;}
+  button{font-family:inherit;}
+  input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink);}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px;}
+  [hidden]{display:none !important;}
+
+  .toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:9px 16px;
+    background:var(--panel);border-bottom:1px solid var(--line);}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.14em;
+    text-transform:uppercase;font-size:13px;white-space:nowrap;}
+  .brand .mark{width:16px;height:16px;border-radius:4px;background:var(--accent);
+    box-shadow:inset 0 0 0 2px rgba(0,0,0,.06);flex:none;}
+  .brand small{font-weight:500;letter-spacing:.02em;text-transform:none;color:var(--muted);font-size:11px;}
+  .spacer{flex:1;}
+  .home{font-size:12.5px;color:var(--muted);text-decoration:none;}
+  .home:hover{color:var(--ink);}
+
+  .btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 13px;
+    border-radius:9px;cursor:pointer;font-size:13px;font-weight:600;display:inline-flex;
+    align-items:center;gap:7px;transition:background .12s,border-color .12s,transform .05s;text-decoration:none;}
+  .btn:hover{background:var(--panel-2);} .btn:active{transform:translateY(1px);}
+  .btn.primary{background:var(--board);border-color:var(--board);color:#fff;}
+  .btn.primary:hover{background:var(--board-2);}
+  .btn.small{padding:5px 9px;font-size:12px;border-radius:7px;}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;}
+
+  .section-title{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--muted);margin:0 0 9px;}
+  .hint{font-size:12px;color:var(--muted);line-height:1.5;margin:0;}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-wrap:wrap;}
+  .seg button{border:none;background:#fff;padding:6px 11px;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted);}
+  .seg button+button{border-left:1px solid var(--line);}
+  .seg button.active{background:var(--board);color:#fff;}
+  .check{display:flex;align-items:flex-start;gap:8px;font-size:13px;cursor:pointer;user-select:none;margin-bottom:7px;}
+  .check input{width:16px;height:16px;accent-color:var(--board);margin:1px 0 0;flex:none;}
+  .check small{display:block;color:var(--muted);font-size:11.5px;}
+  input[type=text].in,input[type=number].in,select.in{border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:var(--panel-2);width:100%;}
+  input[type=number].in{width:64px;}
+
+  .main{display:flex;align-items:flex-start;gap:16px;padding:16px;max-width:1360px;margin:0 auto;}
+  .panel{width:360px;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:18px;}
+  .stage{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px;}
+  .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .field-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px;display:block;}
+
+  .qlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}
+  .qlist li{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 10px;border:1px solid var(--line);
+    border-radius:8px;background:#fff;font-size:13.5px;}
+  .qlist li.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);}
+  .qlist .n{font-family:var(--mono);font-size:11px;color:var(--muted);width:16px;flex:none;}
+  .qlist .eq{flex:1;min-width:0;cursor:pointer;background:none;border:none;text-align:left;padding:2px 0;font-size:13.5px;color:var(--ink);}
+  .qlist .lvl{font-size:10.5px;color:var(--muted);font-family:var(--mono);white-space:nowrap;}
+  .xbtn{border:none;background:none;cursor:pointer;color:var(--muted);font-size:15px;line-height:1;padding:4px 6px;border-radius:6px;}
+  .xbtn:hover{color:var(--ink);background:var(--panel-2);}
+  .xbtn.del:hover{color:var(--danger);background:var(--danger-soft);}
+  .empty{border:1px dashed var(--line);border-radius:10px;padding:14px;color:var(--muted);font-size:12.5px;background:var(--panel-2);}
+  .msg{font-size:12px;margin-top:6px;min-height:1em;}
+  .msg.err{color:var(--danger);} .msg.ok{color:var(--ok);}
+  .linkbox input{font-family:var(--mono);font-size:11.5px;}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;}
+  .settitle{font-size:18px;font-weight:700;margin:0;}
+  .steps{display:flex;gap:6px;flex-wrap:wrap;}
+  .step{min-width:34px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;
+    font-family:var(--mono);font-weight:600;font-size:12.5px;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 8px;}
+  .step.cur{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);color:var(--ink);}
+  .step.done{background:var(--board);border-color:var(--board);color:#fff;}
+  .step.done.cur{box-shadow:0 0 0 2px var(--accent);}
+
+  .prompt{text-align:center;padding:10px 4px 2px;}
+  .prompt .ask{font-size:13px;color:var(--muted);}
+  .prompt .target{font-size:30px;font-weight:700;margin-top:2px;}
+  sub{font-size:.62em;} sup{font-size:.62em;}
+
+  /* ion palette */
+  .pal{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .pal .grp{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:10px;}
+  .tiles{display:flex;flex-wrap:wrap;gap:7px;}
+  .tile{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 11px;cursor:pointer;font-size:18px;font-weight:600;
+    display:inline-flex;flex-direction:column;align-items:center;min-width:64px;line-height:1.2;}
+  .tile small{font-size:10.5px;font-weight:500;color:var(--muted);}
+  .tile:hover{border-color:var(--accent);}
+  .tile.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent);background:var(--accent-soft);}
+  .tile.cat .s{color:#8a4b0f;} .tile.an .s{color:#1f527a;}
+
+  .build{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:stretch;}
+  .counters{display:flex;flex-direction:column;gap:10px;justify-content:center;}
+  .counter{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:600;}
+  .coef{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:9px;background:var(--panel-2);overflow:hidden;}
+  .coef button{border:none;background:none;width:32px;height:36px;cursor:pointer;color:var(--board);font-size:16px;font-weight:700;}
+  .coef button:hover{background:var(--accent-soft);}
+  .coef button[disabled]{opacity:.35;cursor:default;background:none;}
+  .coef .v{width:34px;text-align:center;font-family:var(--mono);font-size:20px;font-weight:700;color:var(--accent-deep);background:#fff;
+    border-left:1px solid var(--line);border-right:1px solid var(--line);line-height:36px;}
+  .counter .none{font-size:13px;color:var(--muted);font-weight:400;}
+  .crystal{background:var(--room-bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:120px;display:flex;align-items:center;justify-content:center;
+    background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);background-size:18px 18px;}
+  .crystal svg{max-width:100%;height:auto;}
+
+  .meter{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;max-width:640px;}
+  .meter .lab{font-size:12.5px;font-weight:600;}
+  .bar{display:block;height:14px;border-radius:4px;background:var(--panel-2);position:relative;overflow:hidden;}
+  .bar i{position:absolute;top:0;bottom:0;left:0;border-radius:4px;transition:width .15s;}
+  .bar.pos i{background:var(--accent);} .bar.neg i{background:var(--together);}
+  .num{font-family:var(--mono);font-weight:700;min-width:3ch;text-align:right;}
+  .net{font-size:13.5px;margin-top:6px;}
+  .net b{font-family:var(--mono);}
+  .net .zero{color:var(--ok);} .net .off{color:var(--danger);}
+  .yours{font-size:13.5px;color:var(--muted);}
+  .yours .f{font-size:22px;font-weight:700;color:var(--ink);margin-left:6px;}
+
+  .namebox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .namebox input{flex:1;min-width:200px;font-size:16px;}
+
+  .feedback{border-radius:9px;padding:10px 13px;font-size:14px;border:1px solid var(--line);background:var(--panel-2);}
+  .feedback.ok{background:#e3f3ea;border-color:#b9dfc9;color:#1f5a3b;}
+  .feedback.err{background:var(--danger-soft);border-color:#ecc3bf;color:#7d2620;}
+  .feedback.warn{background:var(--accent-soft);border-color:#efcf9e;color:#6d4710;}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .summary{text-align:center;padding:26px 16px;}
+  .summary .big{font-size:40px;font-weight:700;font-family:var(--mono);color:var(--board);}
+  .summary table{margin:14px auto 0;border-collapse:collapse;font-size:13.5px;}
+  .summary td{padding:5px 10px;border-top:1px solid var(--line);text-align:left;}
+  .summary td.m{font-family:var(--mono);color:var(--muted);text-align:right;}
+  footer.foot{text-align:center;font-size:12px;color:var(--muted);padding:6px 16px 22px;}
+  footer.foot a{color:var(--muted);}
+  .locked .tile,.locked .coef button{pointer-events:none;}
+
+  .toast-wrap{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1000;display:flex;flex-direction:column;gap:8px;align-items:center;}
+  .toast{background:var(--ink);color:#fff;padding:10px 15px;border-radius:10px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.25);
+    max-width:min(92vw,560px);border-left:3px solid var(--accent);animation:tin .2s ease both;}
+  .toast.err{border-left-color:var(--danger);} .toast.ok{border-left-color:var(--ok);}
+  @keyframes tin{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  @keyframes pop{from{opacity:0;transform:scale(.6);}to{opacity:1;transform:none;}}
+  .pop{animation:pop .2s cubic-bezier(.2,.7,.3,1) both;transform-origin:center;transform-box:fill-box;}
+
+  @media (max-width:900px){ .main{flex-direction:column;align-items:stretch;} .panel{width:auto;} }
+  @media (max-width:620px){ .pal,.build{grid-template-columns:1fr;} .prompt .target{font-size:24px;} }
+  @media (prefers-reduced-motion:reduce){ .btn:active{transform:none;} .pop,.toast{animation:none;} .bar i{transition:none;} }
+</style>
+</head>
+<body>
+  <header class="toolbar">
+    <div class="brand"><span class="mark"></span>Ionic Compounds <small id="brandSub">build a practice set</small></div>
+    <div class="spacer"></div>
+    <a class="home" id="homeLink" href="../../index.html">← All tools</a>
+  </header>
+
+  <div class="main">
+    <aside class="panel" id="teacher" hidden>
+      <div>
+        <h2 class="section-title">1 · Pick the questions</h2>
+        <div class="row" style="margin-bottom:12px">
+          <label class="row" style="gap:6px;font-size:13px">How many <input type="number" class="in" id="count" min="1" max="12" value="5"></label>
+        </div>
+        <span class="field-label">Kinds of compound</span>
+        <div id="kinds"></div>
+        <span class="field-label" style="margin-top:10px">Students</span>
+        <div class="seg" id="dir" role="group" aria-label="Question type">
+          <button data-v="f">Write the formula</button><button data-v="n">Name it</button><button data-v="m">Mix</button>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn primary" id="generate">Generate set</button>
+          <span class="hint" id="bankNote"></span>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="section-title">2 · Check the set</h2>
+        <ul class="qlist" id="qlist"></ul>
+        <p class="hint" style="margin-top:8px">Click a question to try it on the right. ↻ swaps it for another of the same kind.</p>
+        <span class="field-label" style="margin-top:12px">Add your own</span>
+        <div class="row" style="flex-wrap:nowrap">
+          <select class="in" id="addCat" aria-label="Cation"></select>
+          <select class="in" id="addAn" aria-label="Anion"></select>
+        </div>
+        <div class="row" style="margin-top:6px;flex-wrap:nowrap">
+          <select class="in" id="addDir" aria-label="Question type"><option value="f">Write the formula</option><option value="n">Name it</option></select>
+          <button class="btn" id="addCustom">Add</button>
+        </div>
+        <div class="msg" id="customMsg" aria-live="polite"></div>
+      </div>
+
+      <div>
+        <h2 class="section-title">3 · Share with students</h2>
+        <span class="field-label">Title students see</span>
+        <input type="text" class="in" id="title" placeholder="Ionic compounds practice" maxlength="80">
+        <label class="check" style="margin-top:12px"><input type="checkbox" id="showNames"><span>Show ion names on the tiles<small>Leave off so students have to know which ion is which.</small></span></label>
+        <div class="row" style="margin-top:8px">
+          <button class="btn primary" id="copyLink">Copy student link</button>
+          <a class="btn" id="openLink" target="_blank" rel="noopener">Open as a student ↗</a>
+        </div>
+        <div class="linkbox" style="margin-top:10px"><input type="text" class="in" id="linkOut" readonly aria-label="Student link"></div>
+        <p class="hint" style="margin-top:6px">The questions are inside the link itself, so nothing is stored online. Students' work stays on their device.</p>
+      </div>
+    </aside>
+
+    <section class="stage">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;gap:12px">
+          <div>
+            <p class="section-title" id="modeLabel" style="margin-bottom:4px">Preview</p>
+            <h1 class="settitle" id="setTitle">Ionic compounds practice</h1>
+          </div>
+          <div class="steps" id="steps" aria-label="Questions"></div>
+        </div>
+      </div>
+
+      <div id="practice">
+        <div class="card" id="qcard" style="display:flex;flex-direction:column;gap:14px">
+          <div class="row" style="justify-content:space-between">
+            <h2 class="section-title" id="qLabel" style="margin:0">Question 1</h2>
+            <span class="hint" id="howto"></span>
+          </div>
+          <div class="prompt"><div class="ask" id="ask"></div><div class="target" id="target"></div></div>
+          <div class="pal">
+            <div class="grp"><h3 class="section-title">Cation (+)</h3><div class="tiles" id="catTiles"></div></div>
+            <div class="grp"><h3 class="section-title">Anion (−)</h3><div class="tiles" id="anTiles"></div></div>
+          </div>
+          <div class="build">
+            <div class="counters" id="counters"></div>
+            <div class="crystal" id="crystal"></div>
+          </div>
+          <div>
+            <h2 class="section-title">Charge</h2>
+            <div class="meter" id="meter"></div>
+            <div class="net" id="net"></div>
+          </div>
+          <div class="yours" id="yours"></div>
+          <div class="namebox" id="nameRow">
+            <label class="field-label" for="nameIn" style="margin:0;width:100%">Name</label>
+            <input type="text" class="in" id="nameIn" autocomplete="off" spellcheck="false" placeholder="Type the name, e.g. copper(II) nitrate">
+          </div>
+          <div class="feedback" id="feedback" aria-live="polite"></div>
+          <div class="actions">
+            <button class="btn primary" id="checkBtn">Check</button>
+            <button class="btn" id="resetBtn">Start this one again</button>
+            <div class="spacer"></div>
+            <button class="btn" id="prevBtn">← Back</button>
+            <button class="btn" id="nextBtn">Next →</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="summary" class="card summary" hidden></div>
+    </section>
+  </div>
+
+  <footer class="foot" id="foot">Runs in your browser. Nothing is uploaded.</footer>
+  <div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const LS = 'teachingtools:ionicCompounds:set';
+  const MAXN = 6;
+
+  /* ---------- the ions ---------- */
+  // Metals with one charge and multivalent metals follow the ion chart in the Compound Naming tool.
+  const EL = { Li:'lithium', Na:'sodium', K:'potassium', Rb:'rubidium', Cs:'cesium', Ag:'silver', Be:'beryllium', Mg:'magnesium',
+    Ca:'calcium', Sr:'strontium', Ba:'barium', Zn:'zinc', Al:'aluminum', Fe:'iron', Cu:'copper', Co:'cobalt', Ni:'nickel',
+    Pb:'lead', Sn:'tin', Mn:'manganese', Cr:'chromium', Au:'gold', Ti:'titanium' };
+  const FIXED = [['Li',1],['Na',1],['K',1],['Rb',1],['Cs',1],['Ag',1],['Be',2],['Mg',2],['Ca',2],['Sr',2],['Ba',2],['Zn',2],['Al',3]];
+  const MULTI = [['Fe',[2,3]],['Cu',[1,2]],['Co',[2,3]],['Ni',[2,3]],['Pb',[2,4]],['Sn',[2,4]],['Mn',[2,4]],['Cr',[2,3]],['Au',[1,3]],['Ti',[3,4]]];
+  const ROMAN = ['', 'I', 'II', 'III', 'IV'];
+  // Monatomic anions, then polyatomic anions. alt: other names accepted as correct.
+  const MONO_AN = [['F',1,'fluoride'],['Cl',1,'chloride'],['Br',1,'bromide'],['I',1,'iodide'],['O',2,'oxide'],['S',2,'sulfide'],
+    ['Se',2,'selenide'],['N',3,'nitride'],['P',3,'phosphide']];
+  const POLY_AN = [['OH',1,'hydroxide'],['NO3',1,'nitrate'],['NO2',1,'nitrite'],['HCO3',1,'hydrogen carbonate',['bicarbonate']],
+    ['HSO4',1,'hydrogen sulfate',['bisulfate']],['ClO4',1,'perchlorate'],['ClO3',1,'chlorate'],['ClO2',1,'chlorite'],['ClO',1,'hypochlorite'],
+    ['MnO4',1,'permanganate'],['CN',1,'cyanide'],['CH3COO',1,'acetate',['ethanoate']],['H2PO4',1,'dihydrogen phosphate'],
+    ['SO4',2,'sulfate'],['SO3',2,'sulfite'],['CO3',2,'carbonate'],['CrO4',2,'chromate'],['Cr2O7',2,'dichromate'],
+    ['HPO4',2,'hydrogen phosphate'],['PO4',3,'phosphate']];
+  // Anions students mix up, used as the wrong choices on the tiles.
+  const LOOKALIKE = [['Cl','ClO','ClO2','ClO3','ClO4'],['S','SO3','SO4','HSO4'],['N','NO2','NO3'],['P','PO4','HPO4','H2PO4'],
+    ['O','OH'],['CO3','HCO3','CH3COO'],['CrO4','Cr2O7','MnO4'],['F','Cl','Br','I'],['Se','S','O']];
+
+  const ION = {};      // id -> ion
+  const CATS = [], ANS = [];
+  FIXED.forEach(([s, c]) => { const id = s + c; ION[id] = { id, sym:s, charge:c, name:EL[s], kind:'fixed', poly:false }; CATS.push(id); });
+  MULTI.forEach(([s, cs]) => cs.forEach(c => { const id = s + c; ION[id] = { id, sym:s, charge:c, name:EL[s] + '(' + ROMAN[c] + ')', base:EL[s], kind:'multi', poly:false }; CATS.push(id); }));
+  ION.NH4 = { id:'NH4', sym:'NH4', charge:1, name:'ammonium', kind:'poly', poly:true }; CATS.push('NH4');
+  MONO_AN.forEach(([s, c, n]) => { ION[s] = { id:s, sym:s, charge:-c, name:n, kind:'mono', poly:false }; ANS.push(s); });
+  POLY_AN.forEach(([s, c, n, alt]) => { ION[s] = { id:s, sym:s, charge:-c, name:n, alt:alt || [], kind:'poly', poly:true }; ANS.push(s); });
+
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while(b){ [a, b] = [b, a % b]; } return a; };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  const subs = s => esc(s).replace(/(\d+)/g, '<sub>$1</sub>');
+  const SUP = { 1:'', 2:'2', 3:'3', 4:'4' };
+  const ionHTML = ion => subs(ion.sym) + '<sup>' + SUP[Math.abs(ion.charge)] + (ion.charge > 0 ? '+' : '−') + '</sup>';
+  const ionText = ion => ion.sym + SUP[Math.abs(ion.charge)] + (ion.charge > 0 ? '+' : '−');
+  const part = (ion, n) => ion.poly && n > 1 ? '(' + ion.sym + ')' + n : ion.sym + (n > 1 ? n : '');
+  const formulaOf = (cat, an, m, n) => part(cat, m) + part(an, n);
+
+  // The compound a cation and an anion make: cross the charges over and reduce.
+  function compound(catId, anId){
+    const cat = ION[catId], an = ION[anId];
+    if(!cat || !an || cat.charge <= 0 || an.charge >= 0) return null;
+    const g = gcd(cat.charge, an.charge), m = -an.charge / g, n = cat.charge / g;
+    return { cat, an, m, n, formula:formulaOf(cat, an, m, n), name:cat.name + ' ' + an.name, kind:kindOf(cat, an) };
+  }
+  // simple: one-charge metal + monatomic anion; multi: multivalent metal + monatomic anion;
+  // poly: one-charge metal or ammonium with a polyatomic anion (or ammonium with a monatomic one); multipoly: multivalent + polyatomic.
+  function kindOf(cat, an){
+    if(cat.kind === 'multi') return an.poly ? 'multipoly' : 'multi';
+    if(cat.poly || an.poly) return 'poly';
+    return 'simple';
+  }
+  const KINDS = [
+    ['simple', 'Simple', 'one-charge metal + monatomic ion: NaCl, MgO'],
+    ['multi', 'Multivalent', 'Roman numerals: FeCl₃, Cu₂O'],
+    ['poly', 'Polyatomic', 'Na₂SO₄, NH₄Cl, Ca(OH)₂'],
+    ['multipoly', 'Multivalent + polyatomic', 'Fe₂(SO₄)₃, Cu(NO₃)₂']
+  ];
+  const ALL = []; CATS.forEach(c => ANS.forEach(a => ALL.push(compound(c, a))));
+  const KIND_SHORT = { simple:'simple', multi:'multi', poly:'poly', multipoly:'multi+poly' };
+
+  // Names: compare without case or spaces; British spellings are fine.
+  const norm = s => String(s).toLowerCase().replace(/sulph/g, 'sulf').replace(/aluminium/g, 'aluminum').replace(/caesium/g, 'cesium')
+    .replace(/[\s ]+/g, '').replace(/[–—]/g, '-');
+  function acceptedNames(c){
+    const ans = [c.an.name].concat(c.an.alt || []);
+    return ans.map(a => norm(c.cat.name + ' ' + a));
+  }
+  // Check a typed name. Returns { ok } or { msg } that says which part is wrong without giving the answer.
+  function checkName(c, typed){
+    const t = norm(typed), cat = c.cat;
+    if(!t) return { msg:'Type the name of the compound.' };
+    if(acceptedNames(c).includes(t)) return { ok:true };
+    const Cap = w => w[0].toUpperCase() + w.slice(1);
+    const anNames = [c.an.name].concat(c.an.alt || []).map(norm);
+    const anEnd = anNames.find(a => t.endsWith(a));
+    if(cat.kind === 'fixed' && t.startsWith(norm(cat.name) + '(')) return { msg:Cap(cat.name) + ' has only one charge, so it doesn\'t take a Roman numeral.' };
+    if(t.startsWith(norm(cat.name))) return { msg:'The cation part is right. Check the anion part' + (c.an.poly ? ' (it is a polyatomic ion).' : ' (a monatomic anion ends in -ide).') };
+    if(anEnd){
+      const head = t.slice(0, t.length - anEnd.length);
+      if(cat.kind === 'multi'){
+        if(head === norm(cat.base)) return { msg:Cap(cat.base) + ' has more than one charge, so its name needs a Roman numeral in brackets.' };
+        if(head.startsWith(norm(cat.base) + '(')) return { msg:'Check the Roman numeral. It is the charge on the metal ion, which you can work out from the formula.' };
+      }
+      return { msg:'The anion part is right. Check the cation part.' };
+    }
+    return { msg:'Not quite. Name the cation first, then the anion.' };
+  }
+
+  /* ---------- seeded shuffles, so a question's tiles stay put on reload ---------- */
+  function rng(seedStr){
+    let h = 1779033703 ^ seedStr.length;
+    for(let i = 0; i < seedStr.length; i++){ h = Math.imul(h ^ seedStr.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
+    return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
+  }
+  function shuffle(a, r){ r = r || Math.random; for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  // Four cation tiles and four anion tiles: the right ones plus the most confusable wrong ones.
+  function tilesFor(c, seed){
+    const r = rng(seed);
+    const pick = (right, pool, near) => {
+      const out = [right];
+      shuffle(near.filter(x => x !== right), r).forEach(x => { if(out.length < 4 && !out.includes(x)) out.push(x); });
+      shuffle(pool.slice(), r).forEach(x => { if(out.length < 4 && !out.includes(x)) out.push(x); });
+      return shuffle(out, r);
+    };
+    const cat = c.cat;
+    let nearC = cat.kind === 'multi' ? CATS.filter(id => ION[id].sym === cat.sym) : [];
+    const poolC = CATS.filter(id => ION[id].kind === cat.kind || (cat.kind !== 'multi' && ION[id].kind === 'multi'));
+    const nearA = LOOKALIKE.filter(g => g.includes(c.an.id)).flat();
+    const poolA = ANS.filter(id => ION[id].poly === c.an.poly);
+    return { cats:pick(cat.id, poolC, nearC), ans:pick(c.an.id, poolA, nearA) };
+  }
+
+  /* ---------- drawing the ions ---------- */
+  function ionShape(ion, x, y, cls){
+    const pos = ion.charge > 0, fill = pos ? '#fbe6c8' : '#dde9f3', stroke = pos ? '#b9781f' : '#2f6f9f', ink = pos ? '#7a420c' : '#1b4a6e';
+    const len = ion.sym.replace(/\d/g, '').length + ion.sym.replace(/\D/g, '').length * .6;
+    const w = ion.poly ? Math.max(44, 14 + len * 10.5) : 40, h = ion.poly ? 34 : 40;
+    const shape = ion.poly
+      ? '<rect x="' + (-w / 2) + '" y="' + (-h / 2) + '" width="' + w + '" height="' + h + '" rx="12" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.5"/>'
+      : '<circle r="20" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.5"/>';
+    let label = '';
+    ion.sym.match(/[A-Z][a-z]?|\d+/g).forEach(t => { label += /\d/.test(t) ? '<tspan font-size="9" dy="3">' + t + '</tspan><tspan dy="-3"></tspan>' : t; });
+    const q = Math.abs(ion.charge), sign = pos ? '+' : '−';
+    return '<g transform="translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ')"><g' + (cls ? ' class="' + cls + '"' : '') + '>' + shape
+      + '<text text-anchor="middle" dy=".33em" font-size="14" font-weight="700" fill="' + ink + '" font-family="ui-sans-serif,system-ui,sans-serif">' + label + '</text>'
+      + '<text x="' + (w / 2 - 2) + '" y="' + (-h / 2 + 2) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + ink + '" font-family="ui-sans-serif,system-ui,sans-serif">'
+      + (q > 1 ? q : '') + sign + '</text></g></g>';
+  }
+  // Cations and anions in an alternating grid, like a slice of a crystal.
+  function crystalSVG(cat, an, m, n, prev){
+    const list = [];
+    let i = 0, j = 0;
+    while(i < m || j < n){
+      const wantCat = (i / Math.max(m, 1)) <= (j / Math.max(n, 1));
+      if(cat && i < m && (wantCat || j >= n || !an)) list.push(['c', i++]);
+      else if(an && j < n) list.push(['a', j++]);
+      else break;
+    }
+    if(!list.length) return '<p class="hint">Pick a cation and an anion.</p>';
+    const cell = (an && an.poly) || (cat && cat.poly) ? 68 : 54;
+    const cols = Math.min(list.length, 6), rows = Math.ceil(list.length / cols);
+    const W = cols * cell, H = rows * 52;
+    let s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">';
+    list.forEach(([t, k], idx) => {
+      const x = (idx % cols) * cell + cell / 2, y = Math.floor(idx / cols) * 52 + 26;
+      const fresh = t === 'c' ? k >= prev.m : k >= prev.n;
+      s += ionShape(t === 'c' ? cat : an, x, y, fresh ? 'pop' : '');
+    });
+    return s + '</svg>';
+  }
+
+  /* ---------- share links ---------- */
+  const encode = obj => btoa(unescape(encodeURIComponent(JSON.stringify(obj)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const decode = s => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/')))));
+  const linkFor = set => location.href.split('#')[0] + '#set=' + encode({ v:1, t:set.title || '', s:set.names ? 1 : 0, q:set.items });
+
+  // One question is "cationId|anionId|f" (write the formula) or "…|n" (name it).
+  function readItem(s){
+    const [c, a, d] = String(s).split('|');
+    const comp = compound(c, a);
+    return comp && (d === 'f' || d === 'n') ? { comp, dir:d, key:s } : null;
+  }
+
+  /* ---------- state ---------- */
+  const T = { count:5, kinds:['simple', 'multi', 'poly', 'multipoly'], dir:'m', title:'', names:false, items:[] };
+  let P = null, student = false, lastCheck = null;
+
+  function toast(msg, kind){
+    const t = document.createElement('div'); t.className = 'toast' + (kind ? ' ' + kind : ''); t.textContent = msg;
+    $('toastWrap').appendChild(t); setTimeout(() => t.remove(), kind === 'err' ? 5200 : 2800);
+  }
+  const fresh = () => ({ cat:null, an:null, m:1, n:1, name:'', done:false, checks:0, prev:{ m:99, n:99 } });
+
+  function startPractice(set, keep){
+    const old = P;
+    const qs = set.items.map(readItem).filter(Boolean).map((it, i) => Object.assign(fresh(), it, { tiles:tilesFor(it.comp, it.key + '#' + i) }));
+    P = { title:set.title || 'Ionic compounds practice', names:!!set.names, qs, cur:0 };
+    if(keep !== undefined && old) P.cur = Math.min(keep === true ? old.cur : keep, Math.max(0, qs.length - 1));
+    lastCheck = null;
+    render();
+  }
+
+  /* ---------- practice view ---------- */
+  function render(){
+    $('setTitle').textContent = P.title;
+    const steps = $('steps'); steps.innerHTML = '';
+    P.qs.forEach((x, i) => {
+      const b = document.createElement('button');
+      b.className = 'step' + (x.done ? ' done' : '') + (i === P.cur ? ' cur' : '');
+      b.textContent = (i + 1) + (x.done ? ' ✓' : '');
+      b.setAttribute('aria-label', 'Question ' + (i + 1) + (x.done ? ', correct' : ''));
+      if(i === P.cur) b.setAttribute('aria-current', 'step');
+      b.onclick = () => go(i);
+      steps.appendChild(b);
+    });
+    const empty = !P.qs.length;
+    $('practice').hidden = empty || P.cur === -1;
+    $('summary').hidden = P.cur !== -1 && !empty;
+    if(empty){ $('summary').innerHTML = '<p class="hint">No questions yet. Tick at least one kind of compound and generate a set.</p>'; return; }
+    if(P.cur === -1){ renderSummary(); return; }
+    renderQuestion();
+  }
+
+  function renderQuestion(){
+    const x = P.qs[P.cur], c = x.comp;
+    $('qcard').classList.toggle('locked', x.done);
+    $('qLabel').textContent = 'Question ' + (P.cur + 1) + ' of ' + P.qs.length;
+    if(x.dir === 'f'){
+      $('ask').textContent = 'Write the formula for';
+      $('target').textContent = c.name;
+      $('howto').textContent = 'Pick the two ions, then add ions until the charges cancel.';
+    } else {
+      $('ask').textContent = 'Name this compound';
+      $('target').innerHTML = subs(c.formula);
+      $('howto').textContent = 'Build it from ions to find the charges, then type its name.';
+    }
+    const tiles = (ids, el, which) => {
+      el.innerHTML = '';
+      ids.forEach(id => {
+        const ion = ION[id], b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tile ' + (ion.charge > 0 ? 'cat' : 'an') + (x[which] === id ? ' sel' : '');
+        b.setAttribute('aria-pressed', x[which] === id);
+        b.setAttribute('aria-label', ionText(ion) + (P.names ? ', ' + ion.name : ''));
+        b.innerHTML = '<span class="s">' + ionHTML(ion) + '</span>' + (P.names ? '<small>' + esc(ion.name) + '</small>' : '');
+        b.onclick = () => { if(x.done) return; x[which] = x[which] === id ? null : id; x.prev = { m:99, n:99 }; touched(); renderQuestion(); };
+        el.appendChild(b);
+      });
+    };
+    tiles(x.tiles.cats, $('catTiles'), 'cat');
+    tiles(x.tiles.ans, $('anTiles'), 'an');
+
+    const cat = ION[x.cat], an = ION[x.an];
+    const counter = (ion, key, label) => {
+      const d = document.createElement('div'); d.className = 'counter';
+      if(!ion){ d.innerHTML = '<span class="none">Pick ' + label + '</span>'; return d; }
+      d.innerHTML = '<span class="coef"><button type="button" data-d="-1" aria-label="One fewer ' + ionText(ion) + '"' + (x[key] <= 1 ? ' disabled' : '') + '>−</button>'
+        + '<span class="v" aria-live="polite">' + x[key] + '</span><button type="button" data-d="1" aria-label="One more ' + ionText(ion) + '"' + (x[key] >= MAXN ? ' disabled' : '') + '>+</button></span>'
+        + '<span>× ' + ionHTML(ion) + '</span>';
+      d.querySelectorAll('button').forEach(b => b.onclick = () => {
+        if(x.done) return;
+        x.prev = { m:x.m, n:x.n };
+        x[key] = Math.max(1, Math.min(MAXN, x[key] + +b.dataset.d));
+        touched(); renderQuestion();
+        const again = $('counters').querySelectorAll('.counter')[key === 'm' ? 0 : 1].querySelector('[data-d="' + b.dataset.d + '"]');
+        if(again && !again.disabled) again.focus();
+      });
+      return d;
+    };
+    const ct = $('counters'); ct.innerHTML = '';
+    ct.appendChild(counter(cat, 'm', 'a cation')); ct.appendChild(counter(an, 'n', 'an anion'));
+    $('crystal').innerHTML = crystalSVG(cat, an, cat ? x.m : 0, an ? x.n : 0, x.prev);
+
+    const pos = cat ? cat.charge * x.m : 0, neg = an ? -an.charge * x.n : 0, max = Math.max(1, pos, neg);
+    $('meter').innerHTML = '<span class="lab">Positive</span><span class="bar pos"><i style="width:' + (pos / max * 100) + '%"></i></span><span class="num">' + (pos ? '+' + pos : '0') + '</span>'
+      + '<span class="lab">Negative</span><span class="bar neg"><i style="width:' + (neg / max * 100) + '%"></i></span><span class="num">' + (neg ? '−' + neg : '0') + '</span>';
+    const net = pos - neg;
+    $('net').innerHTML = cat && an
+      ? 'Overall charge: <b class="' + (net === 0 ? 'zero' : 'off') + '">' + (net > 0 ? '+' : net < 0 ? '−' : '') + Math.abs(net) + '</b> ' + (net === 0 ? '✓ neutral' : '(must be 0)')
+      : '';
+    $('yours').innerHTML = cat && an ? 'Your formula:<span class="f">' + subs(formulaOf(cat, an, x.m, x.n)) + '</span>' : '';
+
+    $('nameRow').hidden = x.dir !== 'n';
+    const ni = $('nameIn');
+    if(ni.value !== x.name) ni.value = x.name;
+    ni.disabled = x.done;
+
+    const fb = $('feedback');
+    if(x.done){ fb.className = 'feedback ok'; fb.innerHTML = '<b>Correct ✓</b> ' + subs(c.formula) + ' is ' + esc(c.name) + '.'; }
+    else if(lastCheck){ fb.className = 'feedback ' + lastCheck.cls; fb.innerHTML = lastCheck.html; }
+    else { fb.className = 'feedback'; fb.textContent = x.dir === 'f' ? 'Press Check when the overall charge is zero.' : 'Build the formula from ions, type the name, then press Check.'; }
+    $('checkBtn').disabled = x.done;
+    $('resetBtn').disabled = x.done;
+    $('prevBtn').disabled = P.cur === 0;
+    $('nextBtn').textContent = P.cur === P.qs.length - 1 ? 'Finish →' : 'Next →';
+  }
+  function touched(){ lastCheck = null; }
+  $('nameIn').oninput = () => { const x = P.qs[P.cur]; x.name = $('nameIn').value; if(lastCheck){ lastCheck = null; const fb = $('feedback'); fb.className = 'feedback'; fb.textContent = 'Press Check when you are ready.'; } };
+  $('nameIn').onkeydown = e => { if(e.key === 'Enter') check(); };
+
+  function check(){
+    const x = P.qs[P.cur], c = x.comp; if(x.done) return;
+    x.checks++;
+    const cat = ION[x.cat], an = ION[x.an];
+    let r = null;
+    if(!cat || !an) r = ['warn', 'Pick one cation and one anion.'];
+    else {
+      const net = cat.charge * x.m + an.charge * x.n;
+      if(x.dir === 'f' && cat.id !== c.cat.id) r = ['err', '<b>Check the cation.</b> ' + (cat.sym === c.cat.sym ? 'Right element, but the Roman numeral in the name tells you its charge.' : 'That isn\'t the ion named first in ' + esc(c.name) + '.')];
+      else if(x.dir === 'f' && an.id !== c.an.id) r = ['err', '<b>Check the anion.</b> That isn\'t ' + esc(c.an.name) + (c.an.poly ? '. Look closely at the polyatomic ions.' : '.')];
+      else if(net !== 0) r = ['err', '<b>Not neutral yet.</b> The overall charge is ' + (net > 0 ? '+' : '−') + Math.abs(net) + '. Add ions until the positive and negative charges are equal.'];
+      else if(gcd(x.m, x.n) > 1) r = ['warn', '<b>Neutral, but not the lowest ratio.</b> Both numbers can be divided by ' + gcd(x.m, x.n) + '.'];
+      else if(x.dir === 'n' && formulaOf(cat, an, x.m, x.n) !== c.formula) r = ['err', '<b>That makes ' + subs(formulaOf(cat, an, x.m, x.n)) + ', not ' + subs(c.formula) + '.</b> Pick the ions that are in the formula.'];
+      else if(x.dir === 'n'){
+        const nm = checkName(c, x.name);
+        if(!nm.ok) r = ['warn', '<b>Your ions are right.</b> ' + esc(nm.msg)];
+      }
+    }
+    if(r){ lastCheck = { cls:r[0], html:r[1] }; render(); return; }
+    x.done = true; x.cat = c.cat.id; x.an = c.an.id; x.m = c.m; x.n = c.n; lastCheck = null;
+    saveProgress();
+    const left = P.qs.filter(y => !y.done).length;
+    toast(left ? 'Correct! ' + left + ' to go.' : 'Correct! That\'s the whole set.', 'ok');
+    render();
+    $('nextBtn').focus();
+  }
+
+  function go(i){ P.cur = i; lastCheck = null; render(); if(!student) renderTeacher(); }
+  function next(){ if(P.cur < P.qs.length - 1) return go(P.cur + 1); go(-1); }
+
+  function renderSummary(){
+    const done = P.qs.filter(x => x.done).length;
+    let h = '<p class="section-title">Your results</p><div class="big">' + done + ' / ' + P.qs.length + '</div>'
+      + '<p class="hint">' + (done === P.qs.length ? 'Every one is right. Nice work.' : 'Click a number above to go back to one you haven\'t finished.') + '</p><table>';
+    P.qs.forEach((x, i) => {
+      const c = x.comp;
+      h += '<tr><td class="m">' + (i + 1) + '</td><td>' + (x.done ? subs(c.formula) + ' · ' + esc(c.name) : (x.dir === 'f' ? esc(c.name) : subs(c.formula))) + '</td>'
+        + '<td class="m">' + (x.done ? '✓ ' + x.checks + (x.checks === 1 ? ' check' : ' checks') : 'not yet') + '</td></tr>';
+    });
+    $('summary').innerHTML = h + '</table><p style="margin-top:16px"><button class="btn" id="againBtn">Practise the set again</button></p>';
+    $('againBtn').onclick = () => { P.qs.forEach(x => Object.assign(x, fresh())); saveProgress(); go(0); };
+  }
+
+  const progressKey = () => 'teachingtools:ionicCompounds:progress:' + location.hash.slice(0, 400);
+  function saveProgress(){
+    if(!student) return;
+    try{ localStorage.setItem(progressKey(), JSON.stringify(P.qs.map(x => x.done ? [x.checks] : 0))); }catch(e){}
+  }
+  function loadProgress(){
+    try{
+      const a = JSON.parse(localStorage.getItem(progressKey()) || 'null');
+      if(Array.isArray(a)) a.forEach((v, i) => {
+        const x = P.qs[i];
+        if(x && Array.isArray(v)) Object.assign(x, { done:true, checks:+v[0] || 1, cat:x.comp.cat.id, an:x.comp.an.id, m:x.comp.m, n:x.comp.n, name:x.comp.name });
+      });
+      const first = P.qs.findIndex(x => !x.done);
+      P.cur = first === -1 ? -1 : first;
+    }catch(e){}
+  }
+
+  $('checkBtn').onclick = check;
+  $('resetBtn').onclick = () => { const x = P.qs[P.cur]; Object.assign(x, fresh(), { done:false }); lastCheck = null; render(); };
+  $('prevBtn').onclick = () => go(Math.max(0, P.cur - 1));
+  $('nextBtn').onclick = next;
+
+  /* ---------- teacher panel ---------- */
+  function saveSet(){ try{ localStorage.setItem(LS, JSON.stringify(T)); }catch(e){} }
+  function loadSet(){
+    try{
+      const o = JSON.parse(localStorage.getItem(LS) || 'null');
+      if(o && typeof o === 'object'){
+        if(Number.isInteger(o.count)) T.count = Math.max(1, Math.min(12, o.count));
+        if(Array.isArray(o.kinds)) T.kinds = o.kinds.filter(k => KINDS.some(K => K[0] === k));
+        if(['f', 'n', 'm'].includes(o.dir)) T.dir = o.dir;
+        if(typeof o.title === 'string') T.title = o.title.slice(0, 80);
+        if(typeof o.names === 'boolean') T.names = o.names;
+        if(Array.isArray(o.items)) T.items = o.items.filter(s => typeof s === 'string' && readItem(s)).slice(0, 12);
+      }
+    }catch(e){}
+  }
+  const poolOf = kinds => ALL.filter(c => kinds.includes(c.kind));
+  const itemOf = (c, d) => c.cat.id + '|' + c.an.id + '|' + d;
+  const usedPairs = () => T.items.map(s => s.split('|').slice(0, 2).join('|'));
+  function generate(){
+    if(!T.kinds.length){ toast('Tick at least one kind of compound.', 'err'); return; }
+    // Spread the questions evenly over the ticked kinds, easiest kind first.
+    const by = T.kinds.map(k => shuffle(poolOf([k])));
+    const picks = [];
+    for(let i = 0; picks.length < T.count && i < 400; i++){
+      const k = Math.min(by.length - 1, Math.floor(picks.length * by.length / T.count));
+      const c = by[k].shift(); if(!c) continue;
+      if(picks.some(p => p.cat.sym === c.cat.sym && p.an.id === c.an.id)) continue;   // no FeCl2 and FeCl3 in one set
+      if(i < 150 && picks.some(p => p.cat.sym === c.cat.sym || p.an.id === c.an.id)){ by[k].push(c); continue; }   // vary the ions while there is choice
+      picks.push(c);
+    }
+    T.items = picks.map((c, i) => itemOf(c, T.dir === 'm' ? (i % 2 ? 'n' : 'f') : T.dir));
+    afterSetChange(0);
+  }
+  function reroll(i){
+    const it = readItem(T.items[i]);
+    const used = usedPairs();
+    const opts = poolOf([it.comp.kind]).filter(c => !used.includes(c.cat.id + '|' + c.an.id));
+    if(!opts.length){ toast('No other compounds of that kind.', 'err'); return; }
+    T.items[i] = itemOf(opts[Math.floor(Math.random() * opts.length)], it.dir);
+    afterSetChange(i);
+  }
+  function afterSetChange(cur){ saveSet(); startPractice(T, cur === undefined ? true : cur); renderTeacher(); }
+
+  function renderTeacher(){
+    $('count').value = T.count;
+    $('kinds').querySelectorAll('input').forEach(i => { i.checked = T.kinds.includes(i.value); });
+    $('dir').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.v === T.dir));
+    if(document.activeElement !== $('title')) $('title').value = T.title;
+    $('showNames').checked = T.names;
+    const ul = $('qlist'); ul.innerHTML = '';
+    if(!T.items.length) ul.innerHTML = '<li class="empty">Press <b>Generate set</b>, or add your own below.</li>';
+    T.items.forEach((s, i) => {
+      const it = readItem(s), c = it.comp;
+      const li = document.createElement('li');
+      if(P && P.cur === i) li.className = 'on';
+      li.innerHTML = '<span class="n">' + (i + 1) + '</span><button class="eq" title="Try this one">'
+        + subs(c.formula) + ' · ' + esc(c.name) + '</button>'
+        + '<span class="lvl">' + (it.dir === 'f' ? 'formula' : 'name') + ' · ' + KIND_SHORT[c.kind] + '</span>'
+        + '<button class="xbtn" data-a="re" title="Swap for another" aria-label="Swap question ' + (i + 1) + '">↻</button>'
+        + '<button class="xbtn del" data-a="del" title="Remove" aria-label="Remove question ' + (i + 1) + '">×</button>';
+      li.querySelector('.eq').onclick = () => go(i);
+      li.querySelectorAll('.xbtn').forEach(b => b.onclick = () => {
+        if(b.dataset.a === 're') reroll(i);
+        else { T.items.splice(i, 1); afterSetChange(Math.max(0, Math.min(i, T.items.length - 1))); }
+      });
+      ul.appendChild(li);
+    });
+    const url = linkFor(T);
+    $('linkOut').value = T.items.length ? url : '';
+    $('openLink').href = url;
+    $('copyLink').disabled = !T.items.length;
+    $('openLink').toggleAttribute('hidden', !T.items.length);
+    $('bankNote').textContent = poolOf(T.kinds).length + ' compounds to draw from';
+  }
+
+  function initTeacher(){
+    loadSet();
+    $('teacher').hidden = false;
+    $('kinds').innerHTML = KINDS.map(([k, label, eg]) => '<label class="check"><input type="checkbox" value="' + k + '"><span>' + label + '<small>' + eg + '</small></span></label>').join('');
+    $('kinds').querySelectorAll('input').forEach(i => i.onchange = () => {
+      T.kinds = [...$('kinds').querySelectorAll('input')].filter(x => x.checked).map(x => x.value); saveSet(); renderTeacher();
+    });
+    const SUBU = '₀₁₂₃₄₅₆₇₈₉', SUPU = { 1:'', 2:'²', 3:'³', 4:'⁴' };
+    const uni = ion => ion.sym.replace(/\d/g, d => SUBU[d]) + SUPU[Math.abs(ion.charge)] + (ion.charge > 0 ? '⁺' : '⁻');
+    const opt = id => '<option value="' + id + '">' + esc(uni(ION[id]) + '  ' + ION[id].name) + '</option>';
+    $('addCat').innerHTML = CATS.map(opt).join('');
+    $('addAn').innerHTML = ANS.map(opt).join('');
+    $('count').onchange = () => { T.count = Math.max(1, Math.min(12, parseInt($('count').value, 10) || 5)); saveSet(); renderTeacher(); };
+    $('dir').querySelectorAll('button').forEach(b => b.onclick = () => { T.dir = b.dataset.v; saveSet(); renderTeacher(); });
+    $('generate').onclick = generate;
+    $('addCustom').onclick = () => {
+      const msg = $('customMsg');
+      if(T.items.length >= 12){ msg.className = 'msg err'; msg.textContent = 'A set can hold up to 12 questions.'; return; }
+      const c = compound($('addCat').value, $('addAn').value), s = itemOf(c, $('addDir').value);
+      if(T.items.includes(s)){ msg.className = 'msg err'; msg.textContent = 'That one is already in the set.'; return; }
+      T.items.push(s); msg.className = 'msg ok'; msg.innerHTML = 'Added ' + subs(c.formula) + ', ' + esc(c.name) + '.';
+      afterSetChange(T.items.length - 1);
+    };
+    $('title').oninput = () => { T.title = $('title').value.slice(0, 80); saveSet(); P.title = T.title || 'Ionic compounds practice'; $('setTitle').textContent = P.title; renderTeacher(); };
+    $('showNames').onchange = () => { T.names = $('showNames').checked; saveSet(); P.names = T.names; render(); renderTeacher(); };
+    $('copyLink').onclick = async () => {
+      const url = linkFor(T);
+      try{ await navigator.clipboard.writeText(url); toast('Link copied. Paste it wherever your students will see it.', 'ok'); }
+      catch(e){ $('linkOut').select(); toast('Copy the selected link with Ctrl+C (or ⌘C).'); }
+    };
+    if(!T.items.length) generate(); else { startPractice(T, 0); renderTeacher(); }
+  }
+
+  function initStudent(set){
+    student = true;
+    document.title = (set.title || 'Ionic compounds practice') + ' · Ionic Compounds';
+    $('brandSub').textContent = 'practice';
+    $('modeLabel').textContent = 'Practice set';
+    $('homeLink').hidden = true;
+    $('foot').innerHTML = 'Runs in your browser. Nothing is uploaded. · <a href="' + location.pathname + '">Teachers: make your own set</a>';
+    startPractice(set);
+    if(!P.qs.length){ $('summary').innerHTML = '<p>This link doesn\'t hold any questions this tool can read. Ask your teacher for a new link.</p>'; return; }
+    loadProgress();
+    render();
+  }
+
+  const m = location.hash.match(/^#set=([A-Za-z0-9_-]+)/);
+  if(m){
+    let set = null;
+    try{
+      const o = decode(m[1]);
+      if(o && Array.isArray(o.q)) set = { title:String(o.t || '').slice(0, 80), names:!!o.s, items:o.q.filter(s => typeof s === 'string').slice(0, 12) };
+    }catch(e){}
+    if(set) initStudent(set);
+    else { toast('That practice link could not be read.', 'err'); initTeacher(); }
+  } else initTeacher();
+  window.addEventListener('hashchange', () => location.reload());
+
+  window.Ionic = { ION, ALL, compound, checkName, tilesFor, readItem };
+})();
+</script>
+</body>
+</html>

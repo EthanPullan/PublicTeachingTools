@@ -20,7 +20,7 @@ Those files change upstream; this one only records what is different **here**.
 
 - **Scope is a curated subset.** Upstream carries ~20 tools; this site carries
   only the EAL Benchmark tool, Graph Paper, Time Counter, Class Schedule, the
-  Report Card Redactor and Balancing Equations.
+  Report Card Redactor, Balancing Equations and Ionic Compounds.
 - **No shared Class Lists.** The shared roster panel (localStorage
   `teachingtools:rosters`) is not on this homepage, and the EAL tool no
   longer reads it. The tool has its own class list instead (see below).
@@ -58,6 +58,13 @@ Those files change upstream; this one only records what is different **here**.
   bank. A link opens the student view; progress on it is kept per link in localStorage.
   `solve()` finds the smallest whole-number coefficients, and `prepare()` rejects any
   equation without exactly one answer. The molecule pictures are drawn as inline SVG.
+- `tools/ionic-compounds/index.html` — **native to this repo**, built the same way as
+  Balancing Equations (teacher view without a hash, `#set=` link with `{v, t, s, q}`,
+  progress per link). A question is `cationId|anionId|f` (write the formula) or `…|n`
+  (name it); ids are `Fe3`, `Na1`, `NH4`, `SO4`, `Cl`. The metals and their charges
+  follow upstream's Compound Naming chart; polyatomic ions are added here. Every
+  cation × anion pair is a possible question, so some multivalent + polyatomic ones are
+  textbook-only compounds.
 - `tools/report-card-redactor/index.html` — **copied from
   [`EthanPullan/ReportCardRedactor`](https://github.com/EthanPullan/ReportCardRedactor)**
   (MIT, licence alongside). Strips student names and IDs out of exported HTML report
